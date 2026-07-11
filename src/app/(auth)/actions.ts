@@ -24,6 +24,16 @@ export async function signUp(
   }
 
   const supabase = await createClient();
+
+  if (username) {
+    const { data: available } = await supabase.rpc("is_username_available", {
+      check_username: username,
+    });
+    if (!available) {
+      return { error: "That username is already taken." };
+    }
+  }
+
   const { error } = await supabase.auth.signUp({
     email,
     password,
